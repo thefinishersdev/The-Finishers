@@ -1,0 +1,31 @@
+# Response headers for every static file (Cloudflare Workers static assets).
+# The contact form API sets its own headers in src/worker.js.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data:; style-src 'self'; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+
+# HTML: always check for a fresh copy
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# CSS and JS are linked with ?v=… — bump it in index.html when they change
+/css/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/js/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Fonts never change
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Project screenshots: cache for a week, refresh in the background.
+# Logos and icons keep Cloudflare's default (revalidate each visit) so a new logo shows at once.
+/assets/work/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

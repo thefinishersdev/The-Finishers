@@ -1,0 +1,29 @@
+// Cloudflare Workers config for thefinishers.dev — see DEPLOY.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "thefinishers",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+
+  // The website itself: every file in /site is served as-is.
+  // The Worker script only runs for /api/* (the contact form).
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Serve the site on the apex domain. The domain must already be on this Cloudflare account.
+  "routes": [{ "pattern": "thefinishers.dev", "custom_domain": true }],
+
+  // Contact form → Gmail, through Cloudflare Email Routing.
+  // The destination address must be verified under Email → Email Routing → Destination addresses.
+  "send_email": [{ "name": "SEND_EMAIL", "destination_address": "thefinishers.dev@gmail.com" }],
+  "vars": {
+    "CONTACT_FROM": "website@thefinishers.dev",
+    "CONTACT_TO": "thefinishers.dev@gmail.com"
+  },
+
+  "observability": { "enabled": true }
+}
